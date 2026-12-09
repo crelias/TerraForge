@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="de" data-page="howto" data-repo="__GITHUB_REPOSITORY__">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="TerraForge HowTo — Offizielle Anleitung für 3D-Sculpting, Alpha-Pinsel, Flüsse, Node-Graph, 1:1 Satelliten-DEMs, Schematics und Minecraft-Export bis 4.064 Blöcke Bauhöhe.">
+  <title>HowTo &amp; Handbuch — TerraForge</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <canvas class="topo-backdrop" id="topo-backdrop" aria-hidden="true"></canvas>
+
+  <header class="site-header is-wide" id="site-header">
+    <div class="container header-inner" id="header-inner">
+      <a class="site-logo" href="./">
+        <img class="logo-badge" src="./assets/favicon.svg" alt="" width="32" height="32">
+        <span>TERRAFORGE</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Hauptnavigation" data-i18n-aria="nav.aria">
+        <button
+          class="menu-button"
+          type="button"
+          popovertarget="site-menu"
+          popovertargetaction="toggle"
+          aria-controls="site-menu"
+        >
+          <span data-i18n="nav.menu">Menü</span>
+        </button>
+
+        <ul id="site-menu" class="site-menu">
+          <li><a href="./#downloads" data-i18n="nav.download">Download</a></li>
+          <li><a href="./#werkzeuge" data-i18n="nav.tools">Werkzeuge</a></li>
+          <li><a href="./howto.html" aria-current="page" data-i18n="nav.howto">HowTo</a></li>
+          <li><a href="./#faq" data-i18n="nav.faq">FAQ</a></li>
+          <li><a id="nav-github-link" href="https://github.com/crelias/TerraForge">GitHub</a></li>
+        </ul>
+
+        <label class="visually-hidden" for="site-lang-select" data-i18n="nav.langLabel">Sprache wählen</label>
+        <select class="lang-select" id="site-lang-select" name="lang">
+          <option value="de" lang="de">DE • Deutsch</option>
+          <option value="en" lang="en">EN • English</option>
+          <option value="es" lang="es">ES • Español</option>
+          <option value="fr" lang="fr">FR • Français</option>
+          <option value="pt" lang="pt">PT • Português</option>
+          <option value="it" lang="it">IT • Italiano</option>
+          <option value="pl" lang="pl">PL • Polski</option>
+          <option value="tr" lang="tr">TR • Türkçe</option>
+          <option value="ru" lang="ru">RU • Русский</option>
+          <option value="uk" lang="uk">UK • Українська</option>
+          <option value="ja" lang="ja">JA • 日本語</option>
+          <option value="zh" lang="zh">ZH • 简体中文</option>
+          <option value="ko" lang="ko">KO • 한국어</option>
+        </select>
+
+        <button class="theme-button" id="theme-toggle" type="button" aria-label="Farbschema wechseln" title="Farbschema wechseln">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <path d="M12 2.4v2.2M12 19.4v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.4 12h2.2M19.4 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.4 14.8A8.5 8.5 0 0 1 9.2 3.6a8.6 8.6 0 1 0 11.2 11.2Z"></path>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container docs-page">
+    <div class="docs-hero">
+      <div>
+        <span class="section-eyebrow" data-i18n="ht.eyebrow">HowTo • Studio-Handbuch</span>
+        <h1 data-i18n="ht.title">Alles von der ersten Insel bis zum 4.064-Blöcke-Gipfel.</h1>
+        <p class="hero-lead" data-i18n-html="ht.leadHtml">
+          Schritt-für-Schritt-Anleitungen, Tastenkürzel und Workflows für alle Werkzeuge in TerraForge. Im Editor erreichst du dasselbe Handbuch jederzeit über den Button <strong>HowTo</strong> oder die Taste <code>F1</code>.
+        </p>
+      </div>
+
+      <search class="docs-search-box glow-card">
+        <form id="howto-search-form" action="./howto.html" method="GET">
+          <label class="docs-search-label" for="howto-search-input" data-i18n="ht.searchLabel">Handbuch durchsuchen</label>
+          <div class="docs-search-row">
+            <input
+              type="search"
+              id="howto-search-input"
+              name="q"
+              placeholder="z. B. Naturbogen, goBrush, Flüsse, Bauhöhe, Mausrad…"
+              data-i18n-placeholder="ht.searchPlaceholder"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="search"
+            >
+            <button class="btn" id="howto-search-reset" type="button" data-i18n="ht.searchReset" hidden>Zurücksetzen</button>
+          </div>
+          <p class="docs-search-status" id="howto-search-status" role="status" aria-live="polite">
+            8 Kapitel verfügbar — tippe einen Begriff ein, um Abschnitte direkt zu filtern.
+          </p>
+        </form>
+      </search>
+    </div>
+
+    <div class="docs-layout">
+      <!-- Sticky Kapitel-Navigation -->
+      <aside class="docs-sidebar" aria-label="Kapitelübersicht" data-i18n-aria="ht.tocAria">
+        <nav class="docs-toc glow-card">
+          <span class="docs-toc-title" data-i18n="ht.tocTitle">Kapitel</span>
+          <ol class="docs-toc-list">
+            <li><a href="#kap-start"><span class="toc-num">01</span> <span class="toc-label" data-i18n="ht.toc1">Anmeldung &amp; Schnellstart</span></a></li>
+            <li><a href="#kap-kamera"><span class="toc-num">02</span> <span class="toc-label" data-i18n="ht.toc2">Kamera &amp; Shortcuts</span></a></li>
+            <li><a href="#kap-formen"><span class="toc-num">03</span> <span class="toc-label" data-i18n="ht.toc3">Formen &amp; Alpha-Pinsel</span></a></li>
+            <li><a href="#kap-sculpt3d"><span class="toc-num">04</span> <span class="toc-label" data-i18n="ht.toc4">3D-Sculpting &amp; Bögen</span></a></li>
+            <li><a href="#kap-wasser"><span class="toc-num">05</span> <span class="toc-label" data-i18n="ht.toc5">Flüsse, Seen &amp; Erosion</span></a></li>
+            <li><a href="#kap-nodes-sat"><span class="toc-num">06</span> <span class="toc-label" data-i18n="ht.toc6">Node-Graph &amp; Satellit 1:1</span></a></li>
+            <li><a href="#kap-bloecke"><span class="toc-num">07</span> <span class="toc-label" data-i18n="ht.toc7">Blöcke, Biome &amp; Schematics</span></a></li>
+            <li><a href="#kap-export"><span class="toc-num">08</span> <span class="toc-label" data-i18n="ht.toc8">Export &amp; 4.064 m Bauhöhe</span></a></li>
+          </ol>
+        </nav>
+      </aside>
+
+      <!-- Haupt-Inhalt -->
+      <div class="docs-content" id="howto-chapters">
+
+        <!-- KAPITEL 01 -->
+        <section class="docs-section glow-card" id="kap-start" data-howto-section>
+          <div class="docs-sec-head">
+            <span class="badge" data-i18n="ht.c1.badge">Kapitel 01</span>
+            <h2 data-i18n="ht.c1.title">Anmeldung im Launcher &amp; erste Welt anlegen</h2>
+          </div>
+          <p data-i18n-html="ht.c1.introHtml">
+            Nach dem Start von <code>TerraForge.exe</code> (bzw. <code>./start-terraforge.sh</code> unter Linux) öffnet sich der Launcher. Beim allerersten Start meldest du dich einmalig mit deinem Lizenz-Key an.
+          </p>
+          <ol class="docs-steps">
+            <li data-i18n-html="ht.c1.s1Html"><strong>Lizenz freischalten:</strong> Trage deinen Benutzernamen / Minecraft-Namen sowie deinen erworbenen Lizenz-Key (<code>TF1.PRO....</code>) oder deinen <strong>Timolia-Member-Key</strong> (<code>TF1.TIMOLIA....</code>) ein und klicke auf <em>Anmelden &amp; Studio freischalten</em>. Die Freischaltung wird lokal auf deinem PC gespeichert.</li>
+            <li data-i18n-html="ht.c1.s2Html"><strong>Kartenform &amp; Größe wählen:</strong> Klicke auf <em>Neue Map erstellen</em>, wähle <strong>Rechteckig</strong> oder <strong>Rund (Kreis-Insel)</strong> und stelle die gewünschten Blockmaße ein (z. B. <code>1024 × 1024</code> für schnelle RPG-Inseln bis <code>16384 × 16384</code> für Kontinente).</li>
+            <li data-i18n-html="ht.c1.s3Html"><strong>Bauhöhe festlegen:</strong> Wähle im Dropdown <em>Höhenprofil</em> zwischen Vanilla (<code>-64 .. 319</code>), Extended 512, Alpine 1024, Continental 2048, <strong>High-Peak 2096 (<code>-64 .. 2031</code>)</strong> oder dem technischen Minecraft-Maximum <strong>Maximum 4064 (<code>-2032 .. 2031</code>)</strong>.</li>
+            <li data-i18n-html="ht.c1.s4Html"><strong>Startbasis wählen:</strong> Starte komplett leer auf einer flachen Wiese / im offenen Ozean, nutze eine der 6 Landschafts-Vorlagen oder springe direkt in den <em>1:1 Satelliten-DEM-Import</em>.</li>
+          </ol>
+          <div class="docs-tip" data-i18n-html="ht.c1.tipHtml">
+            <strong>Tipp zur Dateigröße:</strong> Wenn du bis zu 2.000 Meter hohe Berge bauen willst, aber keinen 2.000 Blöcke tiefen Untergrund unter <code>Y = -64</code> brauchst, nimm <strong>High-Peak 2096 (-64 .. 2031)</strong> — maximale Gipfelhöhe bei deutlich kleineren <code>.mca</code>-Dateien.
+          </div>
+        </section>
+
+        <!-- KAPITEL 02 -->
+        <section class="docs-section glow-card" id="kap-kamera" data-howto-section>
+          <div class="docs-sec-head">
+            <span class="badge" data-i18n="ht.c2.badge">Kapitel 02</span>
+            <h2 data-i18n="ht.c2.title">Kamera-Steuerung &amp; Tastenkürzel</h2>
+          </div>
+          <p data-i18n-html="ht.c2.introHtml">
+            Oben über dem Viewport wechselst du jederzeit zwischen <strong>3D + 2D</strong> (geteilte Ansicht), <strong>Nur 3D</strong> und <strong>Nur 2D</strong> sowie zwischen glatter Oberfläche und echter <strong>Voxel-Blockvorschau</strong>.
+          </p>
+
+          <div tabindex="0" role="region" aria-labelledby="shortcuts-caption" class="table-wrapper">
+            <table class="docs-table">
+              <caption id="shortcuts-caption" data-i18n="ht.c2.tableCaption">Maus- und Tastatursteuerung im 3D- und 2D-Viewport</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="ht.c2.thKey">Tastenkürzel / Maus</th>
+                  <th scope="col" data-i18n="ht.c2.thScope">Bereich</th>
+                  <th scope="col" data-i18n="ht.c2.thAction">Aktion</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" data-i18n-html="ht.c2.r1.keyHtml"><code>Linksklick (LMB)</code></th>
+                  <td data-i18n="ht.c2.r1.scope">3D &amp; 2D</td>
+                  <td data-i18n="ht.c2.r1.act">Aktiven Pinsel, 3D-Form, Maske oder Schematic auftragen</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-i18n-html="ht.c2.r2.keyHtml"><code>Rechtsklick + Ziehen</code></th>
+                  <td data-i18n="ht.c2.r2.scope">3D / 2D</td>
+                  <td data-i18n="ht.c2.r2.act">3D-Kamera drehen • im 2D-Viewport: Karte verschieben</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-i18n-html="ht.c2.r3.keyHtml"><code>RMB halten + W A S D / Q E</code></th>
+                  <td data-i18n="ht.c2.r3.scope">3D-Flug</td>
+                  <td data-i18n-html="ht.c2.r3.actHtml">Freier Kameraflug durch Schluchten, Höhlen und unter Felsbögen (<code>Shift</code> = schneller)</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-i18n-html="ht.c2.r4.keyHtml"><code>Mausrad</code></th>
+                  <td data-i18n="ht.c2.r4.scope">3D &amp; 2D</td>
+                  <td data-i18n="ht.c2.r4.act">Stufenlos heran- oder herauszoomen</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-i18n-html="ht.c2.r5.keyHtml"><code>Strg + Mausrad</code></th>
+                  <td data-i18n="ht.c2.r5.scope">Pinsel</td>
+                  <td data-i18n="ht.c2.r5.act">Pinsel-Radius direkt am Cursor vergrößern oder verkleinern</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-i18n-html="ht.c2.r6.keyHtml"><code>Alt + Mausrad</code></th>
+                  <td data-i18n="ht.c2.r6.scope">Pinsel &amp; 3D</td>
+                  <td data-i18n="ht.c2.r6.act">Alpha-Pinsel, komplexe 3D-Form oder Schematic frei um 360° drehen</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-i18n-html="ht.c2.r7.keyHtml"><code>Shift + Linksklick</code></th>
+                  <td data-i18n="ht.c2.r7.scope">Formen</td>
+                  <td data-i18n="ht.c2.r7.act">Während des Formens temporär weichzeichnen (Glätten)</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-i18n-html="ht.c2.r8.keyHtml"><code>Strg + Linksklick</code></th>
+                  <td data-i18n="ht.c2.r8.scope">Formen &amp; Sculpt</td>
+                  <td data-i18n="ht.c2.r8.act">Wirkung umkehren (Absenken statt Anheben / Maske radieren)</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-i18n-html="ht.c2.r9.keyHtml"><code>Strg + Z</code> / <code>Strg + Y</code></th>
+                  <td data-i18n="ht.c2.r9.scope">Global</td>
+                  <td data-i18n="ht.c2.r9.act">Rückgängig (Undo) und Wiederherstellen (Redo)</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-i18n-html="ht.c2.r10.keyHtml"><code>F1</code></th>
+                  <td data-i18n="ht.c2.r10.scope">Global</td>
+                  <td data-i18n="ht.c2.r10.act">Interaktives HowTo-Handbuch direkt im Editor öffnen oder schließen</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- KAPITEL 03 -->
+        <section class="docs-section glow-card" id="kap-formen" data-howto-section>
+          <div class="docs-sec-head">
+            <span class="badge" data-i18n="ht.c3.badge">Kapitel 03</span>
+            <h2 data-i18n="ht.c3.title">Gelände formen &amp; WorldPainter- / goBrush-Pinsel</h2>
+          </div>
+          <p data-i18n-html="ht.c3.introHtml">
+            Im Modus <strong>Formen</strong> findest du links 22 spezialisierte Werkzeuge — von klassischem Anheben, Glätten, Zielhöhe und Terrassen bis zu geologischen Pinseln wie <em>Berggipfel</em>, <em>Gebirgskamm</em>, <em>Canyon</em>, <em>Steilklippe</em> und <em>Weg-Rampe</em>.
+          </p>
+          <ol class="docs-steps">
+            <li data-i18n-html="ht.c3.s1Html"><strong>Eigene PNG-/RAW-Brushes einbinden:</strong> Klicke links oben unter <em>PINSELFORM</em> auf die Pinsel-Kachel (oder unter <em>Optionen → Eigener Brush-Ordner</em>), um deine komplette WorldPainter- oder goBrush-Sammlung (8-Bit &amp; 16-Bit) einzulesen.</li>
+            <li data-i18n-html="ht.c3.s2Html"><strong>Live-3D-Kontur &amp; Rotation:</strong> Im Viewport zeigt dir ein präziser Umriss schon vor dem Klick, wie der Stempel auf dem Hang liegt. Mit <code>Alt + Mausrad</code> drehst du den Bergkamm passend zum Talverlauf.</li>
+            <li data-i18n-html="ht.c3.s3Html"><strong>Höhen- &amp; Winkel-Filter:</strong> Klappe rechts <em>Erweiterte Pinsel-Optionen</em> auf, um Pinsel z. B. nur oberhalb von <code>Y = 250</code> oder nur auf flachen Böden (<code>0° – 28°</code>) wirken zu lassen.</li>
+            <li data-i18n-html="ht.c3.s4Html"><strong>Symmetrie-Modus:</strong> Für PvP-, BedWars- oder Arena-Karten spiegelst du jeden Pinselstrich live über 2, 4 oder radiale Achsen.</li>
+          </ol>
+        </section>
+
+        <!-- KAPITEL 04 -->
+        <section class="docs-section glow-card" id="kap-sculpt3d" data-howto-section>
+          <div class="docs-sec-head">
+            <span class="badge" data-i18n="ht.c4.badge">Kapitel 04</span>
+            <h2 data-i18n="ht.c4.title">Echtes 3D-Sculpting: Überhänge, Bögen &amp; Höhlen</h2>
+          </div>
+          <figure class="docs-figure">
+            <img src="./assets/scene-coastal-sculpt.png" alt="3D-Naturbogen, Überhang, Pilzfelsen und schwebende Insel im Sculpt-Modus" data-i18n-alt="ht.c4.alt" width="1600" height="900" loading="lazy">
+          </figure>
+          <p data-i18n-html="ht.c4.introHtml">
+            Wechsle in der oberen Leiste auf <strong>Sculpt</strong>, sobald du echtes 3D-Volumen mit Luft darunter bauen möchtest — perfekt für Klippenüberhänge, Naturbrücken, Höhlendurchbrüche und schwebende Sky-Inseln.
+          </p>
+          <ol class="docs-steps">
+            <li data-i18n-html="ht.c4.s1Html"><strong>Freie 3D-Volumenpinsel:</strong> Mit <em>3D-Kugel</em> baust du Felsen seitlich aus Klippen heraus, mit <em>3D-Abtragen</em> gräbst du echte Tunnel durch Berge, mit <em>3D-Glätten</em> rundest du Kanten ab und mit <em>3D-Plateau</em> schneidest du begehbare Felsbänder in Steilwände.</li>
+            <li data-i18n-html="ht.c4.s2Html"><strong>7 Komplexe 3D-Formen mit Hologramm:</strong> Wähle rechts z. B. <em>Naturbogen</em>, <em>Felsbrücke</em>, <em>Überhang</em>, <em>Pilzfelsen</em>, <em>Felsnadel</em>, <em>Schwebende Insel</em> oder <em>Höhlentunnel</em>.</li>
+            <li data-i18n-html="ht.c4.s3Html"><strong>1-Klick- &amp; 2-Punkt-Platzierung:</strong> Schwebende Inseln, Überhänge und Pilzfelsen platzierst du direkt per Klick am Live-Hologramm. Bei Bögen, Brücken und Tunneln setzt der 1. Klick den Startpunkt und der 2. Klick den Zielpunkt.</li>
+            <li data-i18n-html="ht.c4.s4Html"><strong>Intelligente Blockvergabe:</strong> TerraForge belegt sonnenbeschienene Oberseiten von 3D-Bögen automatisch mit Gras/Schnee, während Deckenunterseiten aus geschichtetem Stein, Andesit und Tuff bestehen (niemals hängende Grasblöcke!).</li>
+          </ol>
+        </section>
+
+        <!-- KAPITEL 05 -->
+        <section class="docs-section glow-card" id="kap-wasser" data-howto-section>
+          <div class="docs-sec-head">
+            <span class="badge" data-i18n="ht.c5.badge">Kapitel 05</span>
+            <h2 data-i18n="ht.c5.title">Flüsse, Bergseen &amp; physikalische Erosion</h2>
+          </div>
+          <figure class="docs-figure">
+            <img src="./assets/scene-studio-split.png" alt="Geteilte 3D- und 2D-Ansicht mit Flusspfaden auf einem runden Insel-Archipel" data-i18n-alt="ht.c5.alt" width="1840" height="1034" loading="lazy">
+          </figure>
+          <ol class="docs-steps">
+            <li data-i18n-html="ht.c5.s1Html"><strong>Gebirgsflüsse ziehen:</strong> Öffne <em>Wasser &amp; Erosion → Flüsse</em>. Setze eigene Quellen per Klick ins Gebirge oder wähle die Anzahl automatischer Quellen, stelle Breite, Tiefe und Mäander ein und klicke auf <em>Flüsse berechnen</em> (auf Wunsch auch als Lava-Ströme).</li>
+            <li data-i18n-html="ht.c5.s2Html"><strong>Bergseen (Tarns):</strong> Unter <em>Seen</em> füllt der Puddler natürliche Hochgebirgsmulden mit Wasser und verbindet sie über Überlaufbäche mit dem Tal.</li>
+            <li data-i18n-html="ht.c5.s3Html"><strong>Erosion &amp; Vorher/Nachher-Regler:</strong> Unter <em>Erosion</em> simulierst du Regenrinnen, Schuttkegel (Thermal Talus), Gletschertröge oder Küstenbrandung — und vergleichst das Resultat live mit dem <em>Vorher / Nachher</em>-Schieberegler direkt im Viewport.</li>
+          </ol>
+        </section>
+
+        <!-- KAPITEL 06 -->
+        <section class="docs-section glow-card" id="kap-nodes-sat" data-howto-section>
+          <div class="docs-sec-head">
+            <span class="badge" data-i18n="ht.c6.badge">Kapitel 06</span>
+            <h2 data-i18n="ht.c6.title">Prozeduraler Node-Graph &amp; 1:1 Satelliten-DEM</h2>
+          </div>
+          <figure class="docs-figure">
+            <img src="./assets/scene-studio-nodes.png" alt="Prozeduraler Node-Graph unter dem 3D-Viewport" data-i18n-alt="ht.c6.alt" width="1840" height="1034" loading="lazy">
+          </figure>
+          <ol class="docs-steps">
+            <li data-i18n-html="ht.c6.s1Html"><strong>Nodes verbinden:</strong> Im Modus <em>Nodes</em> öffnet sich der Node-Editor unter dem 3D-Blick. Füge über <em>+ Node einfügen</em> (oder Rechtsklick) Noise-, Voronoi-, Radial-Falloff-, Curve-, Blend- und Erosions-Nodes ein, verbinde die Ports bis zum <em>Height Output</em> und klicke auf <em>Auf Karte anwenden</em>.</li>
+            <li data-i18n-html="ht.c6.s2Html"><strong>Echte Orte der Erde im Maßstab 1:1 laden:</strong> Klicke oben auf <em>Satellit DEM</em>, suche einen realen Berg oder eine Küste (z. B. Matterhorn, Dolomiten, Lofoten), wähle <em>1:1 Maßstab (1 m = 1 Block)</em> und übernimm das Höhenmodell direkt auf deine Karte, als Node oder als Pinsel-Stempel.</li>
+          </ol>
+        </section>
+
+        <!-- KAPITEL 07 -->
+        <section class="docs-section glow-card" id="kap-bloecke" data-howto-section>
+          <div class="docs-sec-head">
+            <span class="badge" data-i18n="ht.c7.badge">Kapitel 07</span>
+            <h2 data-i18n="ht.c7.title">Blockschichten, Farb-Masken &amp; 3D-Schematics</h2>
+          </div>
+          <figure class="docs-figure">
+            <img src="./assets/scene-village-schematics.png" alt="Platzierte 3D-Schematics mit Häusern, Turm und Custom-Trees auf angepassten Fundamenten" data-i18n-alt="ht.c7.alt" width="1600" height="900" loading="lazy">
+          </figure>
+          <ol class="docs-steps">
+            <li data-i18n-html="ht.c7.s1Html"><strong>Automatische Oberflächen-Schichten (<em>Blöcke &amp; Biome</em>):</strong> Jede Schicht regelt per Höhe (<code>Y = -2032 .. +2031</code>) und Hangneigung (<code>0° – 90°</code>), welche Blöcke erscheinen — inklusive 4-Block-3D-Noise und feinen 1/8-Schneeschichten. Einzelne Materialien oder Minecraft-Biome kannst du auch direkt mit dem Pinsel aufmalen.</li>
+            <li data-i18n-html="ht.c7.s2Html"><strong>Bereiche mit Farb-Masken schützen (<em>Masken</em>):</strong> Male eine Maske auf (oder fülle sie per Klick nach Hangwinkel, z. B. alle Klippen <code>&gt; 35°</code>) und aktiviere das <em>Masken-Schloss</em>, damit Pinsel nur innerhalb oder außerhalb dieses Bereichs wirken.</li>
+            <li data-i18n-html="ht.c7.s3Html"><strong>Schematics samt Fundament &amp; Wäldern (<em>Schematics</em>):</strong> Lade eigene <code>.schem</code>-, <code>.litematic</code>- oder <code>.nbt</code>-Dateien. Bei Einzelgebäuden gleicht TerraForge schräges Gelände automatisch weich unter dem Fundament an; mit dem <em>Streupinsel</em> verteilst du komplette Custom-Tree-Packs nach Abstand und maximaler Hangneigung.</li>
+          </ol>
+        </section>
+
+        <!-- KAPITEL 08 -->
+        <section class="docs-section glow-card" id="kap-export" data-howto-section>
+          <div class="docs-sec-head">
+            <span class="badge" data-i18n="ht.c8.badge">Kapitel 08</span>
+            <h2 data-i18n="ht.c8.title">Minecraft-Export, 4.064 m DataPack &amp; Welt-Import</h2>
+          </div>
+          <ol class="docs-steps">
+            <li data-i18n-html="ht.c8.s1Html"><strong>Direktexport in <code>.minecraft/saves</code>:</strong> Wähle unter <em>Export</em> deine Zielversion (<strong>Java 1.18 bis 26.4</strong>). TerraForge findet deinen lokalen <code>saves</code>-Ordner (auch für Modrinth, Prism und CurseForge) automatisch und schreibt fertige <code>.mca</code>-Regionen, Biome, Bäume, Höhlen, Schematics und <code>level.dat</code>.</li>
+            <li data-i18n-html="ht.c8.s2Html"><strong>Automatisches Bauhöhen-DataPack bis 4.064 Blöcke:</strong> Sobald deine Karte höher als Vanilla ist (bis <code>Y = -2032 .. +2031</code>), legt TerraForge automatisch das DataPack <code>datapacks/terraforge_height</code> im Weltordner an und aktiviert es in der <code>level.dat</code> — einfach in Minecraft öffnen und losspielen.</li>
+            <li data-i18n-html="ht.c8.s3Html"><strong>Bestehende Welten nachbearbeiten:</strong> Über <em>Projekt → Minecraft-Welt importieren</em> (oder direkt im Launcher) kannst du vorhandene Java-Welten inklusive eigener Bauhöhen-DataPacks jederzeit wieder in TerraForge laden.</li>
+          </ol>
+          <div class="docs-tip" data-i18n-html="ht.c8.tipHtml">
+            <strong>Empfehlung für riesige Karten:</strong> Kombiniere exportierte 2.000m+-Gebirgskarten im Minecraft-Client mit <strong>Distant Horizons</strong> und <strong>Iris Shaders</strong>, um die gesamte Karte ohne Nebelwand bis zum Horizont zu sehen.
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span data-i18n="footer.tagline">TerraForge • Der 3D-Terrain-Editor für Minecraft (Windows &amp; Linux)</span>
+      <span><a href="./" data-i18n="nav.home">Startseite</a> • <a href="./#downloads" data-i18n="nav.download">Download</a> • <a href="./howto.html" aria-current="page" data-i18n="nav.howto">HowTo</a> • <a id="footer-repo-link" href="https://github.com/crelias/TerraForge">GitHub</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
