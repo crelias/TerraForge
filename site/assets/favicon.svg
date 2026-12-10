@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0B0C0E" stroke="#2D333F" stroke-width="2"/>
+  <!-- Left secondary alpine crag -->
+  <polygon points="9,47 20,27 25,35 17,47" fill="#CBD5E1"/>
+  <polygon points="20,27 27,47 17,47 22,35" fill="#475569"/>
+  <!-- Right glacial shoulder -->
+  <polygon points="38,34 45,23 55,47 45,47" fill="#64748B"/>
+  <polygon points="45,23 40,36 45,47 37,47" fill="#E2E8F0"/>
+  <!-- Central Firnhorn peak: sunlit firn-ice face + crystalline ridge + deep slate shadow -->
+  <polygon points="15,47 31,13 33,28 29,37 32,47" fill="#F8FAFC"/>
+  <polygon points="31,13 46,47 32,47 29,37 33,28" fill="#64748B"/>
+  <!-- Crystalline firn ice cap & arête highlight -->
+  <polygon points="31,13 24,28 29,26 33,28 36,24" fill="#BAE6FD"/>
+  <polygon points="31,13 24,28 29,26 31,20" fill="#FFFFFF"/>
+  <!-- Crisp topographic datum line -->
+  <line x1="11" y1="51" x2="53" y2="51" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.8" stroke-linecap="round"/>
+</svg>
