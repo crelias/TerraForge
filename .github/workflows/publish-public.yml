@@ -1,0 +1,169 @@
+name: Publish Firn Release & GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "firn-public-deploy"
+  cancel-in-progress: false
+
+jobs:
+  publish-release:
+    name: Publish Binary Release & Clean Legacy Tags
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout public distribution
+        uses: actions/checkout@v7
+
+      - name: Remove legacy pre-1.2 source releases & tags
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set +e
+          OLD_RELS=$(gh api "repos/$REPO/releases" --jq '.[] | select(.tag_name | startswith("v1.1.")) | "\(.id) \(.tag_name)"' 2>/dev/null)
+          if [ -n "$OLD_RELS" ]; then
+            echo "$OLD_RELS" | while read -r REL_ID TAG_NAME; do
+              if [ -n "$REL_ID" ]; then
+                echo "Deleting legacy release $TAG_NAME ($REL_ID)..."
+                gh api -X DELETE "repos/$REPO/releases/$REL_ID" >/dev/null 2>&1 || true
+                gh api -X DELETE "repos/$REPO/git/refs/tags/$TAG_NAME" >/dev/null 2>&1 || true
+              fi
+            done
+          fi
+          exit 0
+
+      - name: Package release assets & update-manifest.json
+        id: pkg
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -e
+          VERSION=$(tr -d ' \r\n' < VERSION.txt)
+          MODE=$(tr -d ' \r\n' < RELEASE_MODE.txt 2>/dev/null || echo "release")
+          TAG="v$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+          if [ "$MODE" = "website-only" ] && gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "skip_release=true" >> "$GITHUB_OUTPUT"
+            echo "Website-only push and release $TAG already exists — skipping binary upload."
+            exit 0
+          fi
+          echo "skip_release=false" >> "$GITHUB_OUTPUT"
+
+          mkdir -p release-staging
+          cp Firn.exe release-staging/Firn.exe
+          zip -j -9 release-staging/Firn-win-x64.zip release-staging/Firn.exe
+
+          WIN_ZIP_SHA=$(sha256sum release-staging/Firn-win-x64.zip | awk '{print $1}')
+          WIN_EXE_SHA=$(sha256sum release-staging/Firn.exe | awk '{print $1}')
+          WIN_ZIP_SZ=$(stat -c%s release-staging/Firn-win-x64.zip)
+
+          echo "$WIN_ZIP_SHA  Firn-win-x64.zip" > release-staging/checksums.sha256
+          echo "$WIN_EXE_SHA  Firn.exe" >> release-staging/checksums.sha256
+
+          LIN_SHA=""
+          LIN_SZ=0
+          if [ -f "Firn-linux-x64.tar.gz" ]; then
+            cp Firn-linux-x64.tar.gz release-staging/Firn-linux-x64.tar.gz
+            LIN_SHA=$(sha256sum release-staging/Firn-linux-x64.tar.gz | awk '{print $1}')
+            LIN_SZ=$(stat -c%s release-staging/Firn-linux-x64.tar.gz)
+            echo "$LIN_SHA  Firn-linux-x64.tar.gz" >> release-staging/checksums.sha256
+          fi
+
+          BASE_URL="https://github.com/$REPO/releases/download/$TAG"
+          NOW_UTC=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+          jq -n \
+            --arg ver "$VERSION" \
+            --arg pub "$NOW_UTC" \
+            --arg html "https://github.com/$REPO/releases/tag/$TAG" \
+            --arg winUrl "$BASE_URL/Firn-win-x64.zip" \
+            --arg winSha "$WIN_ZIP_SHA" \
+            --argjson winSz "$WIN_ZIP_SZ" \
+            --arg linUrl "$BASE_URL/Firn-linux-x64.tar.gz" \
+            --arg linSha "$LIN_SHA" \
+            --argjson linSz "$LIN_SZ" \
+            '{
+              version: $ver,
+              publishedAtUtc: $pub,
+              htmlUrl: $html,
+              windows: {
+                name: "Firn-win-x64.zip",
+                url: $winUrl,
+                sha256: $winSha,
+                size: $winSz
+              },
+              linux: (if $linSz > 0 then {
+                name: "Firn-linux-x64.tar.gz",
+                url: $linUrl,
+                sha256: $linSha,
+                size: $linSz
+              } else null end)
+            }' > release-staging/update-manifest.json
+
+      - name: Publish GitHub Release
+        if: steps.pkg.outputs.skip_release != 'true'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.pkg.outputs.tag }}
+          name: Firn ${{ steps.pkg.outputs.tag }}
+          overwrite_files: true
+          body: |
+            ### Firn ${{ steps.pkg.outputs.tag }} — Standalone Release
+            - **Windows x64:** `Firn.exe` (direkt startbar, keine Installation noetig) oder `Firn-win-x64.zip`
+            - **Linux x64:** `Firn-linux-x64.tar.gz`
+            - **Handbuch & HowTo:** https://crelias.github.io/TerraForge/howto.html
+          files: |
+            release-staging/Firn.exe
+            release-staging/Firn-win-x64.zip
+            release-staging/Firn-linux-x64.tar.gz
+            release-staging/checksums.sha256
+            release-staging/update-manifest.json
+
+  deploy-pages:
+    name: Build & Deploy GitHub Pages
+    needs: publish-release
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout public distribution
+        uses: actions/checkout@v7
+
+      - name: Sync latest release update-manifest.json into site/
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -e
+          sed -i "s|__GITHUB_REPOSITORY__|$REPO|g" site/index.html site/howto.html
+          API_JSON=$(curl -fsSL -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$REPO/releases/latest" 2>/dev/null || true)
+          if [ -n "$API_JSON" ] && echo "$API_JSON" | jq -e '.tag_name' >/dev/null 2>&1; then
+            MANIFEST_URL=$(echo "$API_JSON" | jq -r '.assets[]? | select(.name == "update-manifest.json") | .browser_download_url' | head -n 1)
+            if [ -n "$MANIFEST_URL" ] && [ "$MANIFEST_URL" != "null" ]; then
+              curl -fsSL "$MANIFEST_URL" -o site/update-manifest.json
+            fi
+          fi
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload static site artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
