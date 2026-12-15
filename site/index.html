@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="de" data-page="home" data-repo="__GITHUB_REPOSITORY__">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Firn — Der 3D-Terrain-Editor für Minecraft (Windows &amp; Linux). Ganze Kontinente, echte 3D-Überhänge, Flüsse und Gebirge bis 4.064 Blöcke Bauhöhe formen und direkt für Java 1.18 – 26.4 exportieren.">
+  <title>Firn — Der 3D-Terrain-Editor für Minecraft</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Animierter Höhenlinien-Hintergrund (Topographic Isolines) -->
+  <canvas class="topo-backdrop" id="topo-backdrop" aria-hidden="true"></canvas>
+
+  <header class="site-header is-wide" id="site-header">
+    <div class="container header-inner" id="header-inner">
+      <a class="site-logo" href="./">
+        <img class="logo-badge" src="./assets/favicon.svg" alt="" width="32" height="32">
+        <span>FIRN</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Hauptnavigation" data-i18n-aria="nav.aria">
+        <button
+          class="menu-button"
+          type="button"
+          popovertarget="site-menu"
+          popovertargetaction="toggle"
+          aria-controls="site-menu"
+        >
+          <span data-i18n="nav.menu">Menü</span>
+        </button>
+
+        <ul id="site-menu" class="site-menu">
+          <li><a href="#downloads" data-i18n="nav.download">Download</a></li>
+          <li><a href="#werkzeuge" data-i18n="nav.tools">Werkzeuge</a></li>
+          <li><a href="#ablauf" data-i18n="nav.workflow">Ablauf</a></li>
+          <li><a href="./howto.html" data-i18n="nav.howto">HowTo</a></li>
+          <li><a href="#faq" data-i18n="nav.faq">FAQ</a></li>
+          <li><a id="nav-github-link" href="https://github.com/crelias/TerraForge">GitHub</a></li>
+        </ul>
+
+        <label class="visually-hidden" for="site-lang-select" data-i18n="nav.langLabel">Sprache wählen</label>
+        <select class="lang-select" id="site-lang-select" name="lang">
+          <option value="de" lang="de">DE • Deutsch</option>
+          <option value="en" lang="en">EN • English</option>
+          <option value="es" lang="es">ES • Español</option>
+          <option value="fr" lang="fr">FR • Français</option>
+          <option value="pt" lang="pt">PT • Português</option>
+          <option value="it" lang="it">IT • Italiano</option>
+          <option value="pl" lang="pl">PL • Polski</option>
+          <option value="tr" lang="tr">TR • Türkçe</option>
+          <option value="ru" lang="ru">RU • Русский</option>
+          <option value="uk" lang="uk">UK • Українська</option>
+          <option value="ja" lang="ja">JA • 日本語</option>
+          <option value="zh" lang="zh">ZH • 简体中文</option>
+          <option value="ko" lang="ko">KO • 한국어</option>
+        </select>
+
+        <button class="theme-button" id="theme-toggle" type="button" aria-label="Farbschema wechseln" title="Farbschema wechseln">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <path d="M12 2.4v2.2M12 19.4v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.4 12h2.2M19.4 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.4 14.8A8.5 8.5 0 0 1 9.2 3.6a8.6 8.6 0 1 0 11.2 11.2Z"></path>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- FULL-WIDTH HERO MIT AUTO-ROTATOR -->
+    <section class="container hero" aria-labelledby="hero-title">
+      <div class="hero-top">
+        <div>
+          <div class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="hero-version-badge">v1.1.0 • Windows &amp; Linux (64-Bit) • Bis 4.064 Blöcke Bauhöhe</span>
+          </div>
+          <h1 id="hero-title" data-i18n="hero.title">Der 3D-Terrain-Editor für Minecraft.</h1>
+        </div>
+
+        <div class="hero-aside">
+          <p class="hero-lead" data-i18n="hero.lead">
+            Forme ganze Inseln, echte 3D-Felsbögen, Flusssysteme und Hochgebirge bis 4.064 Blöcke Gesamthöhe in Echtzeit — direkt exportierbar als spielbare Welt für Java 1.18 bis 26.4.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" id="hero-primary-dl" href="#downloads">
+              <span id="hero-primary-dl-label">Für Windows herunterladen</span>
+            </a>
+            <a class="btn" href="./howto.html" data-i18n="hero.ctaHowto">HowTo-Handbuch</a>
+            <a class="btn" href="#werkzeuge" data-i18n="hero.ctaTools">Werkzeuge</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Automatisch durchwechselnde 16:9 Widescreen-Bühne -->
+      <div class="hero-rotator" id="hero-rotator" aria-roledescription="Karussell" data-i18n-roledesc="rotator.roleDesc" aria-label="Firn Szenen-Vorschau" data-i18n-aria="rotator.ariaLabel">
+        <div class="rotator-viewport">
+          <figure class="rotator-slide" data-slide="0" data-active="true">
+            <img
+              src="./assets/scene-coastal-sculpt.png"
+              alt="Küstenszene in Firn mit 3D-Naturbogen über dem Wasser, Pilzfelsen, Überhang und schwebender Insel"
+              data-i18n-alt="rotator.s0.alt"
+              width="1600"
+              height="900"
+              fetchpriority="high"
+            >
+            <figcaption class="rotator-caption-overlay">
+              <div>
+                <strong data-i18n="rotator.s0.title">3D-Sculpting &amp; echte Überhänge</strong>
+                <span data-i18n="rotator.s0.desc">Naturbögen, Klippen, Pilzfelsen, Höhlen und schwebende Inseln als echtes 3D-Volumen mit Live-Vorschau bauen.</span>
+              </div>
+              <span class="badge" data-i18n="rotator.s0.badge">Voxel-Ansicht</span>
+            </figcaption>
+          </figure>
+
+          <figure class="rotator-slide" data-slide="1">
+            <img
+              src="./assets/scene-alpine-peaks.png"
+              alt="Hochgebirge mit scharfen Felsspitzen, Flusstälern und einem Bergsee in der 3D-Voxel-Ansicht"
+              data-i18n-alt="rotator.s1.alt"
+              width="1600"
+              height="900"
+            >
+            <figcaption class="rotator-caption-overlay">
+              <div>
+                <strong data-i18n="rotator.s1.title">Hochgebirge bis 4.064 Blöcke, Flüsse &amp; Bergseen</strong>
+                <span data-i18n="rotator.s1.desc">Physikalische Erosion berechnen und Quellen setzen, die sich automatisch ihren Lauf bis ins Meer graben.</span>
+              </div>
+              <span class="badge" data-i18n="rotator.s1.badge">Erosion &amp; Wasser</span>
+            </figcaption>
+          </figure>
+
+          <figure class="rotator-slide" data-slide="2">
+            <img
+              src="./assets/scene-studio-split.png"
+              alt="Geteilte 3D- und 2D-Topografie-Ansicht in Firn mit runder Inselkarte und Wasser-Werkzeugen"
+              data-i18n-alt="rotator.s2.alt"
+              width="1840"
+              height="1034"
+            >
+            <figcaption class="rotator-caption-overlay">
+              <div>
+                <strong data-i18n="rotator.s2.title">Geteilte 3D-Perspektive &amp; 2D-Topografie</strong>
+                <span data-i18n="rotator.s2.desc">Arbeite gleichzeitig in der 3D-Ansicht und auf der 2D-Höhenlinienkarte — für rechteckige wie kreisrunde Welten.</span>
+              </div>
+              <span class="badge" data-i18n="rotator.s2.badge">3D + 2D Studio</span>
+            </figcaption>
+          </figure>
+
+          <figure class="rotator-slide" data-slide="3">
+            <img
+              src="./assets/scene-mesa-canyon.png"
+              alt="Geschichtete rote Terrakotta-Canyons mit einer großen Felsbrücke über der Schlucht"
+              data-i18n-alt="rotator.s3.alt"
+              width="1600"
+              height="900"
+            >
+            <figcaption class="rotator-caption-overlay">
+              <div>
+                <strong data-i18n="rotator.s3.title">Tafelberge &amp; automatische Blockschichten</strong>
+                <span data-i18n="rotator.s3.desc">Oberflächen nach Höhe, Hangneigung und 4-Block-Noise schichten — von Terrakotta-Canyons bis zu Schneegipfeln.</span>
+              </div>
+              <span class="badge" data-i18n="rotator.s3.badge">Blockschichten</span>
+            </figcaption>
+          </figure>
+
+          <figure class="rotator-slide" data-slide="4">
+            <img
+              src="./assets/scene-studio-nodes.png"
+              alt="Firn Node-Graph mit verbundenen Noise-, Kurven-, Blend- und Erosions-Nodes unter dem 3D-Viewport"
+              data-i18n-alt="rotator.s4.alt"
+              width="1840"
+              height="1034"
+            >
+            <figcaption class="rotator-caption-overlay">
+              <div>
+                <strong data-i18n="rotator.s4.title">Node-Graph direkt unter dem 3D-Viewport</strong>
+                <span data-i18n="rotator.s4.desc">Noise, Kurven, Satelliten-DEMs und Erosion frei verdrahten und in Sekunden auf die gesamte Karte anwenden.</span>
+              </div>
+              <span class="badge" data-i18n="rotator.s4.badge">Node-Editor</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="rotator-bar">
+          <div class="rotator-triggers" aria-label="Szene auswählen" data-i18n-aria="rotator.triggersAria">
+            <button class="rotator-pill" type="button" data-slide-to="0" aria-current="true">
+              <span data-i18n="rotator.s0.pill">3D-Sculpting</span>
+              <span class="rotator-pill-progress" aria-hidden="true"></span>
+            </button>
+            <button class="rotator-pill" type="button" data-slide-to="1">
+              <span data-i18n="rotator.s1.pill">Alpen &amp; Flüsse</span>
+              <span class="rotator-pill-progress" aria-hidden="true"></span>
+            </button>
+            <button class="rotator-pill" type="button" data-slide-to="2">
+              <span data-i18n="rotator.s2.pill">3D + 2D Studio</span>
+              <span class="rotator-pill-progress" aria-hidden="true"></span>
+            </button>
+            <button class="rotator-pill" type="button" data-slide-to="3">
+              <span data-i18n="rotator.s3.pill">Mesa &amp; Schichten</span>
+              <span class="rotator-pill-progress" aria-hidden="true"></span>
+            </button>
+            <button class="rotator-pill" type="button" data-slide-to="4">
+              <span data-i18n="rotator.s4.pill">Node-Graph</span>
+              <span class="rotator-pill-progress" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <button class="rotator-pause-btn" id="rotator-pause" type="button">Pause</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOADS (KUNDEN-FOKUS: WINDOWS & LINUX) -->
+    <section class="section-block reveal-on-scroll" id="downloads" aria-labelledby="downloads-heading">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header-copy">
+            <span class="section-eyebrow" data-i18n="dl.eyebrow">Download &amp; Lizenz</span>
+            <h2 id="downloads-heading" data-i18n="dl.heading">Client herunterladen &amp; mit Key anmelden</h2>
+            <p data-i18n-html="dl.leadHtml">Eigenständige App ohne Installer und ohne separate Java- oder .NET-Installation. Zur Freischaltung im Firn-Launcher wird ein gültiger <strong>Lizenz-Key</strong> oder <strong>Timolia-Member-Key</strong> benötigt.</p>
+          </div>
+        </div>
+
+        <div class="download-grid">
+          <article class="dl-card glow-card" id="card-win" data-recommended="true">
+            <div class="dl-card-head">
+              <div>
+                <h3 data-i18n="dl.winTitle">Windows (64-Bit)</h3>
+                <span class="badge" id="win-size-badge">Windows 10 / 11 • Standalone</span>
+              </div>
+              <span class="badge" id="win-ver-badge">v1.1.0</span>
+            </div>
+
+            <div class="dl-meta">
+              <p data-i18n-html="dl.winDescHtml">Sofort startbare Einzeldatei (<code>Firn.exe</code>) mit DirectX-12-/OpenGL-Beschleunigung und integriertem 1-Klick-Updater.</p>
+              <div class="sha-box">
+                <span>SHA-256:</span>
+                <code id="win-sha-text" data-sha-state="loading">Wird geladen…</code>
+                <button class="copy-mini" type="button" data-copy-target="win-sha-text" data-i18n="ui.copy">Kopieren</button>
+              </div>
+            </div>
+
+            <div class="dl-actions">
+              <a class="btn btn-primary" id="btn-dl-win-zip" href="https://github.com/crelias/TerraForge/releases/latest/download/Firn-win-x64.zip">
+                Firn-win-x64.zip
+              </a>
+              <a class="btn" id="btn-dl-win-exe" href="https://github.com/crelias/TerraForge/releases/latest/download/Firn.exe" data-i18n="dl.winExeBtn">
+                Direkt Firn.exe
+              </a>
+            </div>
+          </article>
+
+          <article class="dl-card glow-card" id="card-linux">
+            <div class="dl-card-head">
+              <div>
+                <h3 data-i18n="dl.linTitle">Linux (64-Bit)</h3>
+                <span class="badge" id="lin-size-badge">Ubuntu / Fedora / Arch</span>
+              </div>
+              <span class="badge" id="lin-ver-badge">v1.1.0</span>
+            </div>
+
+            <div class="dl-meta">
+              <p data-i18n-html="dl.linDescHtml">Native Linux-Binary inklusive <code>start-firn.sh</code> für X11 &amp; Wayland sowie automatischem In-App-Updater.</p>
+              <div class="sha-box">
+                <span>SHA-256:</span>
+                <code id="lin-sha-text" data-sha-state="loading">Wird geladen…</code>
+                <button class="copy-mini" type="button" data-copy-target="lin-sha-text" data-i18n="ui.copy">Kopieren</button>
+              </div>
+            </div>
+
+            <div class="dl-actions">
+              <a class="btn btn-primary" id="btn-dl-lin-tar" href="https://github.com/crelias/TerraForge/releases/latest/download/Firn-linux-x64.tar.gz">
+                Firn-linux-x64.tar.gz
+              </a>
+              <a class="btn" id="btn-all-releases" href="https://github.com/crelias/TerraForge/releases" data-i18n="dl.allReleasesBtn">
+                Alle Versionen &amp; Changelog
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SYMMETRISCHES 2x2 WERKZEUG-BENTO-GRID (EXAKT GLEICHE BILD- & KARTENHÖHEN) -->
+    <section class="section-block reveal-on-scroll" id="werkzeuge" aria-labelledby="features-heading">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header-copy">
+            <span class="section-eyebrow" data-i18n="tools.eyebrow">Werkzeuge</span>
+            <h2 id="features-heading" data-i18n="tools.heading">Gebaut für Server-Maps, RPG-Welten &amp; Megabuilds</h2>
+            <p data-i18n="tools.lead">Kombiniere freies 3D-Sculpting, prozedurale Node-Pipelines, echte Satelliten-Höhendaten und deine eigenen Schematics in einem einzigen Editor.</p>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card glow-card reveal-on-scroll">
+            <div class="bento-media">
+              <img src="./assets/scene-coastal-sculpt.png" alt="3D-Naturbogen, Überhang und schwebende Insel in der Voxel-Ansicht" data-i18n-alt="tools.b1.alt" width="1600" height="900" loading="lazy">
+            </div>
+            <div class="bento-body">
+              <h3 data-i18n="tools.b1.title">Echtes 3D-Terrain statt reiner Höhenkarten</h3>
+              <p data-i18n-html="tools.b1.descHtml">Klassische Heightmap-Editoren scheitern an Höhlen und Überhängen. Im <strong>Sculpt-Modus</strong> formst du Felsbögen, Klippen, Pilzfelsen, Tunnel und schwebende Inseln als echtes 3D-Volumen — inklusive Live-Hologramm vor dem Setzen.</p>
+            </div>
+          </article>
+
+          <article class="bento-card glow-card reveal-on-scroll">
+            <div class="bento-media">
+              <img src="./assets/scene-village-schematics.png" alt="Dorf aus 3D-Schematics mit Häusern, Wachturm, Schrein und Bäumen auf geebneten Fundamenten" data-i18n-alt="tools.b2.alt" width="1600" height="900" loading="lazy">
+            </div>
+            <div class="bento-body">
+              <h3 data-i18n="tools.b2.title">Schematics mit automatischem Fundament</h3>
+              <p data-i18n-html="tools.b2.descHtml">Importiere eigene <code>.schem</code>-, <code>.litematic</code>- oder <code>.nbt</code>-Gebäude und Bäume, verteile ganze Wälder per Streupinsel und lass den Boden unter Bauwerken automatisch sanft angleichen.</p>
+            </div>
+          </article>
+
+          <article class="bento-card glow-card reveal-on-scroll">
+            <div class="bento-media">
+              <img src="./assets/scene-studio-nodes.png" alt="Node-Graph-Ansicht in Firn" data-i18n-alt="tools.b3.alt" width="1840" height="1034" loading="lazy">
+            </div>
+            <div class="bento-body">
+              <h3 data-i18n="tools.b3.title">Prozeduraler Node-Graph in Echtzeit</h3>
+              <p data-i18n="tools.b3.desc">Verbinde Simplex- &amp; Ridged-Noise, Höhenkurven, Flüsse und 9 Erosions-Arten visuell miteinander — oder starte komplett leer im Ozean und zieh deine Map Stück für Stück von Hand hoch.</p>
+            </div>
+          </article>
+
+          <article class="bento-card glow-card reveal-on-scroll">
+            <div class="bento-media">
+              <img src="./assets/satellite-dem.png" alt="Satelliten- und OpenStreetMap-Höhenmodell-Import im Maßstab 1:1" data-i18n-alt="tools.b4.alt" width="1780" height="1030" loading="lazy">
+            </div>
+            <div class="bento-body">
+              <h3 data-i18n="tools.b4.title">Reale Gebirge &amp; Küsten im Maßstab 1:1</h3>
+              <p data-i18n="tools.b4.desc">Wähle direkt auf der integrierten Weltkarte die Alpen, Fjorde oder Vulkaninseln aus und übernimm echte Höhendaten (1 Meter = 1 Block) als komplette Spielwelt oder als eigenen Pinsel-Stempel.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="mini-features">
+          <article class="mini-feature glow-card reveal-on-scroll">
+            <h3 data-i18n="tools.m1.title">Maximale Bauhöhe (4.064 Blöcke)</h3>
+            <p data-i18n-html="tools.m1.descHtml">Baue bis zum technischen Limit der Minecraft-Engine von <code>Y = -2032</code> bis <code>Y = +2031</code> — das passende Dimension-DataPack legt Firn automatisch an.</p>
+          </article>
+
+          <article class="mini-feature glow-card reveal-on-scroll">
+            <h3 data-i18n="tools.m2.title">WorldPainter- &amp; goBrush-Pinsel</h3>
+            <p data-i18n-html="tools.m2.descHtml">Nutze deine gesamte bestehende PNG- und RAW-Pinselbibliothek weiter — stufenlos drehbar per <code>Alt + Mausrad</code> und skalierbar per <code>Strg + Mausrad</code>.</p>
+          </article>
+
+          <article class="mini-feature glow-card reveal-on-scroll">
+            <h3 data-i18n="tools.m3.title">Blockschichten, Biome &amp; Masken</h3>
+            <p data-i18n="tools.m3.desc">Texturiere Berge automatisch nach Höhe, Hangwinkel (0–90°) und Himmelsrichtung, male eigene Biome und schütze fertige Gebiete per Farbmaske.</p>
+          </article>
+
+          <article class="mini-feature glow-card reveal-on-scroll">
+            <h3 data-i18n="tools.m4.title">Runde Maps &amp; bestehende Welten</h3>
+            <p data-i18n-html="tools.m4.descHtml">Exportiere rechteckige oder kreisrunde Welten für Java 1.18 – 26.4 direkt in deinen <code>saves</code>-Ordner oder öffne bestehende <code>.mca</code>-Welten zur Nachbearbeitung.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- IN 4 SCHRITTEN ZUR SPIELBAREN WELT -->
+    <section class="section-block reveal-on-scroll" id="ablauf" aria-labelledby="workflow-heading">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header-copy">
+            <span class="section-eyebrow" data-i18n="flow.eyebrow">Workflow</span>
+            <h2 id="workflow-heading" data-i18n="flow.heading">In vier Schritten zur spielbaren Minecraft-Welt</h2>
+            <p data-i18n="flow.lead">Ohne komplizierte Befehle, externe Konverter oder Mod-Abhängigkeiten.</p>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card glow-card reveal-on-scroll">
+            <span class="step-num">01</span>
+            <h3 data-i18n="flow.s1.title">Kartengröße &amp; Bauhöhe wählen</h3>
+            <p data-i18n-html="flow.s1.descHtml">Starte auf einer flachen Ebene, im offenen Ozean, mit einer Landschaftsvorlage oder einem echten Satelliten-Ausschnitt — von Standardhöhe bis zu <code>Y = -2032 .. +2031</code>.</p>
+          </article>
+
+          <article class="step-card glow-card reveal-on-scroll">
+            <span class="step-num">02</span>
+            <h3 data-i18n="flow.s2.title">Gelände &amp; 3D-Felsen formen</h3>
+            <p data-i18n-html="flow.s2.descHtml">Zieh Gebirgskämme mit deinen Alpha-Pinseln hoch, kombiniere Nodes und setze im <strong>Sculpt-Modus</strong> echte 3D-Überhänge, Felsbrücken und Höhlen.</p>
+          </article>
+
+          <article class="step-card glow-card reveal-on-scroll">
+            <span class="step-num">03</span>
+            <h3 data-i18n="flow.s3.title">Flüsse, Blöcke &amp; Schematics</h3>
+            <p data-i18n="flow.s3.desc">Lass Erosion, Gebirgsbäche und Bergseen berechnen, passe deine Block- &amp; Schneeschichten an und verteile eigene Bäume, Häuser oder Ruinen.</p>
+          </article>
+
+          <article class="step-card glow-card reveal-on-scroll">
+            <span class="step-num">04</span>
+            <h3 data-i18n="flow.s4.title">Direkt in Minecraft öffnen</h3>
+            <p data-i18n-html="flow.s4.descHtml">Ein Klick exportiert alle <code>.mca</code>-Regionen, Biome, Bäume, <code>level.dat</code> und bei Bedarf das Höhen-DataPack direkt in deinen lokalen <code>.minecraft/saves</code>-Ordner.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- KUNDEN-FAQ -->
+    <section class="section-block reveal-on-scroll" id="faq" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header-copy">
+            <span class="section-eyebrow" data-i18n="faq.eyebrow">FAQ</span>
+            <h2 id="faq-heading" data-i18n="faq.heading">Häufige Fragen</h2>
+            <p data-i18n="faq.lead">Alles Wichtige zu unterstützten Minecraft-Versionen, maximaler Bauhöhe, Pinseln und Export.</p>
+          </div>
+        </div>
+
+        <div class="accordion">
+          <details open>
+            <summary data-i18n="faq.q1">Wie erhalte ich Zugang zu Firn (Lizenz-Key &amp; Timolia-Mitglieder)?</summary>
+            <div class="accordion-body">
+              <p data-i18n-html="faq.a1Html">Den Client für Windows oder Linux kannst du oben direkt herunterladen. Beim ersten Start meldest du dich im Launcher einmalig mit deinem Benutzernamen und deinem erworbenen <strong>Firn Lizenz-Key</strong> oder einem vergebenen <strong>Timolia-Member-Key</strong> an — danach bleibt Firn auf deinem PC freigeschaltet.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary data-i18n="faq.q2">Für welche Minecraft-Versionen und Mods funktioniert der Export?</summary>
+            <div class="accordion-body">
+              <p data-i18n-html="faq.a2Html">Firn schreibt native Anvil-Welten (<code>.mca</code> + <code>level.dat</code>) für <strong>Minecraft Java Edition 1.18 bis 26.4</strong> — komplett spielfertig für Singleplayer, Paper/Purpur/Fabric-Server sowie Sichtweiten-Mods wie <strong>Distant Horizons</strong>, <strong>Bobby</strong> und <strong>Iris Shaders</strong>.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary data-i18n="faq.q3">Wie hoch kann ich in Firn bauen? Geht mehr als Y = 319?</summary>
+            <div class="accordion-body">
+              <p data-i18n-html="faq.a3p1Html">Ja — Firn schaltet das <strong>absolute technische Maximum der Minecraft-Engine</strong> frei: von <code>Y = -2032</code> bis <code>Y = +2031</code> (insgesamt <strong>4.064 Blöcke Bauhöhe</strong>). Alternativ gibt es Profile wie <em>High-Peak 2096</em> (<code>-64 bis +2031</code>), <em>Continental 2048</em>, <em>Alpine 1024</em>, <em>Extended 512</em> oder klassisches Vanilla (<code>-64 bis 319</code>).</p>
+              <p data-i18n-html="faq.a3p2Html">Sobald du ein höheres Profil auswählst, generiert Firn beim Export automatisch das passende <code>dimension_type</code>-DataPack direkt in den Weltordner — du musst in Minecraft nichts manuell installieren.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary data-i18n="faq.q4">Was unterscheidet Firn von klassischen 2D-Heightmap-Editoren?</summary>
+            <div class="accordion-body">
+              <p data-i18n-html="faq.a4Html">Reine 2D-Editoren speichern pro X/Z-Koordinate nur einen einzigen Höhenwert — echte Überhänge, Naturbögen, Höhlendurchbrüche oder schwebende Inseln sind damit unmöglich. Firn verbindet schnelles Heightmap-Terraforming und einen prozeduralen Node-Graphen mit einem echten <strong>3D-Voxel-Sculpt-Volumen</strong> sowie direkter 3D-Vorschau deiner Schematics.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary data-i18n="faq.q5">Kann ich meine Pinsel aus WorldPainter oder goBrush weiterverwenden?</summary>
+            <div class="accordion-body">
+              <p data-i18n-html="faq.a5Html">Ja, vollständig. Du kannst einzelne PNG-/RAW-Heightmaps (8-Bit &amp; 16-Bit) oder gleich ganze Brush-Ordner importieren. Alle Pinsel stehen sofort mit Live-3D-Vorschau, freier Rotation (<code>Alt + Mausrad</code>) und Zufallsdrehung bereit.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary data-i18n="faq.q6">Kann ich bestehende Minecraft-Welten und eigene Schematics laden?</summary>
+            <div class="accordion-body">
+              <p data-i18n-html="faq.a6Html">Ja. Du kannst sowohl vorhandene Java-Welten (inklusive erweiterter Bauhöhen-DataPacks) öffnen und weiterformen als auch eigene Bauwerke und Custom-Trees im Format <code>.schem</code> (WorldEdit/Sponge), <code>.litematic</code> und Vanilla <code>.nbt</code> importieren.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary data-i18n="faq.q7">Muss ich Java, Python oder .NET vorher installieren?</summary>
+            <div class="accordion-body">
+              <p data-i18n-html="faq.a7Html">Nein. Sowohl die Windows-Version (<code>Firn.exe</code>) als auch das Linux-Paket bringen alles Nötige in einer eigenständigen Datei mit. Empfohlen wird eine dedizierte oder moderne integrierte Grafikkarte mit OpenGL 3.3+ und mindestens 8 GB RAM (16 GB für sehr große 8k+/16k-Karten).</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span data-i18n="footer.tagline">Firn • Der 3D-Terrain-Editor für Minecraft (Windows &amp; Linux)</span>
+      <span><a href="#downloads" data-i18n="nav.download">Download</a> • <a href="./howto.html" data-i18n="nav.howtoFull">HowTo &amp; Handbuch</a> • <a href="#faq" data-i18n="nav.faq">FAQ</a> • <a id="footer-repo-link" href="https://github.com/crelias/TerraForge">GitHub</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
